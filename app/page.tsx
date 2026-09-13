@@ -15,7 +15,7 @@ interface PokemonList {
 export default function Home() {
     const [pokemonList, setPokemonList] = useState<PokemonList[]>([]);
     const [loading, setLoading] = useState(true);
-    const [listComplete, setListComplete] = useState(false);
+    const listComplete = pokemonList.length >= 1288;
     const [search, setSearch] = useState<string>('');
     const [allPokemonList,setAllPokemonList] = useState<any[]>();
 
@@ -41,22 +41,18 @@ export default function Home() {
     },[pokemonList]);
 
     useEffect(() => {
-        if (pokemonList.length >= 1288) {
-            setListComplete(true);
-        } else {
-            if (window.innerWidth >= 768) {
-                const handleScroll = () => {
-                    const { scrollTop, scrollHeight, clientHeight } = document.documentElement || {};
-                    if (scrollTop + clientHeight >= scrollHeight - 5 && !loading) {
-                        loadMorePokemon();
-                    }
-                };
+        if (!listComplete && window.innerWidth >= 768) {
+            const handleScroll = () => {
+                const { scrollTop, scrollHeight, clientHeight } = document.documentElement || {};
+                if (scrollTop + clientHeight >= scrollHeight - 5 && !loading) {
+                    loadMorePokemon();
+                }
+            };
 
-                window.addEventListener('scroll', handleScroll);
-                return () => window.removeEventListener('scroll', handleScroll);
-            }
+            window.addEventListener('scroll', handleScroll);
+            return () => window.removeEventListener('scroll', handleScroll);
         }
-    }, [pokemonList, loading, loadMorePokemon]);
+    }, [listComplete, loading, loadMorePokemon]);
 
     return (
         <section>

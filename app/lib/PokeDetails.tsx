@@ -13,21 +13,27 @@ export default function PokeDetails({pokeColors,pokemon,onClose,open,selectedPok
         return phase.charAt(0).toUpperCase()+phase.slice(1);
     };
     
-    async function fetchData() {
-        try {
-            const response = await fetchSpeciesInfo(pokemon);
-            setPokeSpeciesInfo(response);
-        } catch (error) {
-            console.error('Error fetching Pokemon data:', error);
-        }
-    };
-
     useEffect(() => {
-        if(selectedPokemon) {
+        let isMounted = true;
+        async function fetchData() {
+            try {
+                const response = await fetchSpeciesInfo(pokemon);
+                if (isMounted) {
+                    setPokeSpeciesInfo(response);
+                }
+            } catch (error) {
+                console.error('Error fetching Pokemon data:', error);
+            }
+        }
+
+        if (selectedPokemon) {
             fetchData();
         }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [selectedPokemon]);
+
+        return () => {
+            isMounted = false;
+        };
+    }, [selectedPokemon, pokemon]);
 
     return(
         <>
